@@ -744,22 +744,22 @@
         </div>
       </div>
 
-      <!-- STEP 3: ROBOT ACTIONS & TIME AT THIS STOP -->
+      <!-- STEP 3: ROBOT ACTIONS & IDLE TIME AT THIS STOP -->
       <div class="step-card">
         <div class="step-title-wrap">
           <span class="step-num">3</span>
-          <span class="step-title">Robot Actions &amp; Time Here</span>
+          <span class="step-title">Robot Actions &amp; Idle Time Here</span>
         </div>
 
-        <!-- Dwell / Wait Time Box -->
+        <!-- Idle Time Box -->
         <div class="toggle-box">
           <div class="grid-2" style="align-items: end;">
             <div class="field">
-              <label style="color: #d8b4fe;">Time Spent at This Area (sec)</label>
+              <label style="color: #d8b4fe;">Idle Time at Area (sec)</label>
               <input id="inpDwellSec" type="number" step="0.25" min="0" max="25" oninput="updateStopFromInputs()" />
             </div>
             <div style="font-size: 11px; color: var(--text-sub); padding-bottom: 2px;">
-              Holds position for this time. Intake &amp; arm stay running uninterrupted.
+              Idles at this area without interrupting intake or corner arm.
             </div>
           </div>
         </div>
@@ -916,14 +916,14 @@
 
     const PRESETS = {
       auto3: {
-        opModeName: 'BIOBUZZ Pedro Custom',
-        className: 'PedroAutonomousCustom',
+        opModeName: 'BIOBUZZ Pedro Auto 3',
+        className: 'PedroAutonomous3',
         targetVel: 1510,
         transferVel: 950,
         stops: [
-          { x: 33.16, y: 9.0, heading: 90, interp: 'linear', dwellSec: 0.0, shoot: false, feedSec: 3.0, balls: 4, intakeMode: 'off', armPos: 0.6 },
-          { x: 33.16, y: 11.0, heading: 52, interp: 'linear', dwellSec: 0.0, shoot: true, feedSec: 3.0, balls: 4, intakeMode: 'off', armPos: 0.6 },
-          { x: 17.81, y: 93.72, heading: 90, interp: 'tangent', dwellSec: 0.0, shoot: false, feedSec: 3.0, balls: 4, intakeMode: 'off', armPos: 0.6 }
+          { x: 33.164, y: 9.0, heading: 90, interp: 'linear', dwellSec: 0.0, shoot: false, feedSec: 3.0, balls: 4, intakeMode: 'off', armPos: 0.6 },
+          { x: 33.164, y: 11.0, heading: 52, interp: 'linear', dwellSec: 0.1, shoot: true, feedSec: 3.0, balls: 4, intakeMode: 'off', armPos: 0.6 },
+          { x: 17.812, y: 93.72, heading: 90, interp: 'tangent', dwellSec: 0.0, shoot: false, feedSec: 3.0, balls: 4, intakeMode: 'off', armPos: 0.6 }
         ]
       },
       auto4: {
@@ -1148,7 +1148,7 @@
         const dotColor = s.shoot ? '#f59e0b' : (s.dwellSec > 0 ? '#a855f7' : (idx === 0 ? '#10b981' : '#38bdf8'));
 
         const badges = [];
-        if (s.dwellSec > 0) badges.push(`<span class="pill pill-wait">WAIT ${s.dwellSec}s</span>`);
+        if (s.dwellSec > 0) badges.push(`<span class="pill pill-wait">IDLE ${s.dwellSec}s</span>`);
         if (s.shoot) badges.push(`<span class="pill pill-shoot">SHOOT ${s.balls}</span>`);
         if (s.intakeMode === 'in') badges.push(`<span class="pill pill-intake">INTAKE</span>`);
         if (s.intakeMode === 'out') badges.push(`<span class="pill pill-intake">EJECT</span>`);
@@ -1247,7 +1247,7 @@
 
         if (holdTime > 0) {
           simSegments.push({
-            kind: curr.shoot ? 'SHOOT' : 'WAIT',
+            kind: curr.shoot ? 'SHOOT' : 'IDLE',
             stop: curr,
             stopIdx: i,
             start: t,
@@ -1291,12 +1291,12 @@
               firing: true
             };
           } else {
-            const act = seg.stop.intakeMode === 'in' ? ' (Intaking continuously)' : '';
+            const act = seg.stop.intakeMode === 'in' ? ' (Intaking uninterrupted)' : '';
             return {
               x: seg.stop.x,
               y: seg.stop.y,
               heading: seg.stop.heading,
-              status: `Waiting ${seg.stop.dwellSec}s at ${seg.stopIdx === 0 ? 'Start' : 'Stop ' + seg.stopIdx}${act}`,
+              status: `Idle ${seg.stop.dwellSec}s at ${seg.stopIdx === 0 ? 'Start' : 'Stop ' + seg.stopIdx}${act}`,
               firing: false
             };
           }
@@ -1429,6 +1429,7 @@
       const blz = toCanvas(130, 48);
       ctx.strokeStyle = '#3b82f6';
       ctx.fillStyle = 'rgba(59, 130, 246, 0.16)';
+      ctx.lineWidth = 1.5;
       ctx.fillRect(blz.x, blz.y, 14 * sc, 24 * sc);
       ctx.strokeRect(blz.x, blz.y, 14 * sc, 24 * sc);
 
@@ -1686,7 +1687,7 @@
     });
 
     // =========================================================================
-    // 8. GUARANTEED-WORKING JAVA CODE GENERATOR (WITH NON-BLOCKING DWELL)
+    // 8. JAVA CODE GENERATOR (PEDROAUTONOMOUS3 STYLE + IDLE + CONTINUOUS INTAKE/ARM)
     // =========================================================================
     function sanitizeJavaString(str) {
       return String(str || '').replace(/\\/g, '\\\\').replace(/"/g, '\\"');
@@ -1695,7 +1696,7 @@
     function sanitizeClassName(str) {
       let cleaned = String(str || '').replace(/[^A-Za-z0-9_]/g, '');
       if (!cleaned || /^[0-9]/.test(cleaned)) {
-        cleaned = 'PedroAutonomousCustom';
+        cleaned = 'PedroAutonomous3';
       }
       return cleaned;
     }
@@ -1707,16 +1708,16 @@
     }
 
     function generateJavaCode() {
-      const opModeName = sanitizeJavaString(document.getElementById('cfgOpModeName').value.trim() || 'BIOBUZZ Pedro Custom');
+      const opModeName = sanitizeJavaString(document.getElementById('cfgOpModeName').value.trim() || 'BIOBUZZ Pedro Auto 3');
       const className = sanitizeClassName(document.getElementById('cfgClassName').value.trim());
       const targetVel = Math.max(500, Math.min(2800, parseFloat(document.getElementById('cfgTargetVel').value) || 1510));
       const minVel = Math.max(400, targetVel - 60);
       const transferVel = Math.max(200, Math.min(2500, parseFloat(document.getElementById('cfgTransferVel').value) || 950));
 
       document.getElementById('fileLabel').textContent = `${className}.java`;
-      document.getElementById('guideOpModeName').textContent = document.getElementById('cfgOpModeName').value.trim() || 'BIOBUZZ Pedro Custom';
+      document.getElementById('guideOpModeName').textContent = document.getElementById('cfgOpModeName').value.trim() || 'BIOBUZZ Pedro Auto 3';
 
-      // Break the route into legs whenever a stop shoots OR waits/dwells
+      // Break the route into legs whenever a stop shoots OR has an idle duration
       const legs = [];
       let currentLeg = [stops[0]];
       for (let i = 1; i < stops.length; i++) {
@@ -1738,39 +1739,38 @@
       let pathConstructorBody = '';
       let stateConstants = '';
       let switchCases = '';
+      let stateNameCases = '';
       let nextStateCode = 0;
 
       const startStop = stops[0];
-      const startDwell = Number(startStop.dwellSec || 0);
+      const startIdle = Number(startStop.dwellSec || 0);
       const startIntakePwr = getIntakePower(startStop.intakeMode);
       const startArmPos = Number(startStop.armPos).toFixed(2);
 
-      // Optional initial wait at Start Position before driving
-      if (startDwell > 0 || startStop.shoot) {
-        const stStartWait = `STATE_START_AREA_WAIT`;
-        stateConstants += `    private static final int ${stStartWait} = ${nextStateCode++};\n`;
-        const startHoldSec = Math.max(startDwell, startStop.shoot ? startStop.feedSec : 0).toFixed(2);
+      // Optional initial idle at Start Position before driving
+      if (startIdle > 0 || startStop.shoot) {
+        const stStartIdle = 'STATE_IDLE_START';
+        stateConstants += `    private static final int ${stStartIdle} = ${nextStateCode++};\n`;
+        const startHoldSec = Math.max(startIdle, startStop.shoot ? startStop.feedSec : 0).toFixed(2);
 
-        switchCases += `            case ${stStartWait}:
-                // Hold at starting area without interrupting intake or corner arm
-                intake.setPower(${startIntakePwr});
-                leftIntakeServo.setPower(${startIntakePwr});
-                rightIntakeServo.setPosition(${startArmPos});
+        stateNameCases += `            case ${stStartIdle}:\n                return "Idle at start";\n`;
+        switchCases += `            case ${stStartIdle}:
+                // Idle at starting area without interrupting intake or corner arm
                 ${startStop.shoot ? 'launcher.setVelocity(LAUNCHER_TARGET_VELOCITY);\n                if (launcher.getVelocity() >= LAUNCHER_MIN_VELOCITY) { transfer.setVelocity(TRANSFER_VELOCITY); }' : ''}
                 if (stateElapsedSeconds() >= ${startHoldSec}) {
                     ${startStop.shoot ? 'stopLauncherAndTransfer();' : ''}
-                    setPathState(STATE_START_LEG_1);
+                    setPathState(STATE_START_PATH_1);
                 }
                 break;\n\n`;
       }
 
       legs.forEach((leg, legIdx) => {
         const legNum = legIdx + 1;
-        const chainField = `legChain${legNum}`;
-        const endPoseField = `legEndPose${legNum}`;
+        const chainField = `mainChainPart${legNum}`;
+        const endPoseField = `endPose${legNum}`;
 
-        pathFieldDecls += `        private final Path ${chainField};\n`;
         pathFieldDecls += `        private final Pose ${endPoseField};\n`;
+        pathFieldDecls += `        private final Path ${chainField};\n`;
 
         const lineVars = [];
         for (let k = 1; k < leg.points.length; k++) {
@@ -1804,34 +1804,43 @@
           pathConstructorBody += `            ${chainField} = ${lastLineVar};\n\n`;
         }
 
-        const stStart = `STATE_START_LEG_${legNum}`;
-        const stDrive = `STATE_DRIVE_LEG_${legNum}`;
+        const stStart = `STATE_START_PATH_${legNum}`;
+        const stWait = `STATE_WAIT_FOR_PATH_${legNum}`;
         stateConstants += `    private static final int ${stStart} = ${nextStateCode++};\n`;
-        stateConstants += `    private static final int ${stDrive} = ${nextStateCode++};\n`;
+        stateConstants += `    private static final int ${stWait} = ${nextStateCode++};\n`;
+        stateNameCases += `            case ${stStart}:\n                return "Starting path ${legNum}";\n`;
+        stateNameCases += `            case ${stWait}:\n                return "Following path ${legNum}";\n`;
 
         const legDest = leg.points[leg.points.length - 1];
         const intakePwr = getIntakePower(legDest.intakeMode);
         const armPos = Number(legDest.armPos).toFixed(2);
         const act = leg.actionStop;
-        const afterLegState = (legIdx + 1 < legs.length) ? `STATE_START_LEG_${legNum + 1}` : `STATE_DONE`;
+        const afterLegState = (legIdx + 1 < legs.length) ? `STATE_START_PATH_${legNum + 1}` : `STATE_DONE`;
 
         if (act && act.shoot) {
-          const stShoot = `STATE_SHOOT_AND_HOLD_LEG_${legNum}`;
-          const holdDuration = Math.max(Number(act.dwellSec || 0), Number(act.feedSec || 3.0)).toFixed(2);
+          const stShoot = `STATE_FEED_BALLS_${legNum}`;
+          const stIdleAfterShoot = `STATE_IDLE_AFTER_SHOOT_${legNum}`;
+          const extraIdleSec = Math.max(0, Number(act.dwellSec || 0) - Number(act.feedSec || 3.0));
           stateConstants += `    private static final int ${stShoot} = ${nextStateCode++};\n`;
+          stateNameCases += `            case ${stShoot}:\n                return "Feeding balls (path ${legNum})";\n`;
+
+          const afterFeedTarget = extraIdleSec > 0 ? stIdleAfterShoot : afterLegState;
+          if (extraIdleSec > 0) {
+            stateConstants += `    private static final int ${stIdleAfterShoot} = ${nextStateCode++};\n`;
+            stateNameCases += `            case ${stIdleAfterShoot}:\n                return "Idle after shooting (path ${legNum})";\n`;
+          }
 
           switchCases += `            case ${stStart}:
-                // Pre-spin flywheel while keeping intake & corner arm active
                 launcher.setVelocity(LAUNCHER_TARGET_VELOCITY);
                 intake.setPower(${intakePwr});
                 leftIntakeServo.setPower(${intakePwr});
                 rightIntakeServo.setPosition(${armPos});
                 endpointReachedNanos = 0;
                 follower.follow(paths.${chainField});
-                setPathState(${stDrive});
+                setPathState(${stWait});
                 break;
 
-            case ${stDrive}:
+            case ${stWait}: {
                 launcher.setVelocity(LAUNCHER_TARGET_VELOCITY);
                 if (!follower.isBusy() && isAtPose(paths.${endPoseField})) {
                     if (endpointReachedNanos == 0) {
@@ -1845,22 +1854,32 @@
                     }
                 }
                 break;
+            }
 
             case ${stShoot}:
-                // Shoot & dwell at area without interrupting intake or corner arm
                 launcher.setVelocity(LAUNCHER_TARGET_VELOCITY);
-                transfer.setVelocity(stateElapsedSeconds() < ${act.feedSec.toFixed(2)} ? TRANSFER_VELOCITY : 0);
-                if (stateElapsedSeconds() >= ${holdDuration}) {
+                transfer.setVelocity(TRANSFER_VELOCITY);
+                if (stateElapsedSeconds() >= ${act.feedSec.toFixed(2)}) {
                     transfer.setVelocity(0);
                     ballsFed += ${act.balls};
                     stopLauncherAndTransfer();
+                    setPathState(${afterFeedTarget});
+                }
+                break;\n\n`;
+
+          if (extraIdleSec > 0) {
+            switchCases += `            case ${stIdleAfterShoot}:
+                // Idle at area without interrupting intake or corner arm
+                if (stateElapsedSeconds() >= ${extraIdleSec.toFixed(2)}) {
                     setPathState(${afterLegState});
                 }
                 break;\n\n`;
+          }
         } else if (act && Number(act.dwellSec || 0) > 0) {
-          const stHold = `STATE_HOLD_AREA_LEG_${legNum}`;
-          const holdDuration = Number(act.dwellSec).toFixed(2);
-          stateConstants += `    private static final int ${stHold} = ${nextStateCode++};\n`;
+          const stIdle = `STATE_IDLE_PATH_${legNum}`;
+          const idleDuration = Number(act.dwellSec).toFixed(2);
+          stateConstants += `    private static final int ${stIdle} = ${nextStateCode++};\n`;
+          stateNameCases += `            case ${stIdle}:\n                return "Idle at area (path ${legNum})";\n`;
 
           switchCases += `            case ${stStart}:
                 launcher.setVelocity(0);
@@ -1868,18 +1887,18 @@
                 leftIntakeServo.setPower(${intakePwr});
                 rightIntakeServo.setPosition(${armPos});
                 follower.follow(paths.${chainField});
-                setPathState(${stDrive});
+                setPathState(${stWait});
                 break;
 
-            case ${stDrive}:
+            case ${stWait}:
                 if (!follower.isBusy()) {
-                    setPathState(${stHold});
+                    setPathState(${stIdle});
                 }
                 break;
 
-            case ${stHold}:
-                // Spend ${holdDuration}s at this area; intake & corner arm keep running uninterrupted
-                if (stateElapsedSeconds() >= ${holdDuration}) {
+            case ${stIdle}:
+                // Idle at area without interrupting intake or corner arm
+                if (stateElapsedSeconds() >= ${idleDuration}) {
                     setPathState(${afterLegState});
                 }
                 break;\n\n`;
@@ -1890,10 +1909,10 @@
                 leftIntakeServo.setPower(${intakePwr});
                 rightIntakeServo.setPosition(${armPos});
                 follower.follow(paths.${chainField});
-                setPathState(${stDrive});
+                setPathState(${stWait});
                 break;
 
-            case ${stDrive}:
+            case ${stWait}:
                 if (!follower.isBusy()) {
                     setPathState(${afterLegState});
                 }
@@ -1902,7 +1921,8 @@
       });
 
       stateConstants += `    private static final int STATE_DONE = ${nextStateCode};`;
-      const initialState = (startDwell > 0 || startStop.shoot) ? 'STATE_START_AREA_WAIT' : 'STATE_START_LEG_1';
+      stateNameCases += `            case STATE_DONE:\n                return "Finished";\n`;
+      const initialState = (startIdle > 0 || startStop.shoot) ? 'STATE_IDLE_START' : 'STATE_START_PATH_1';
 
       const javaCode = `package org.firstinspires.ftc.teamcode;
 
@@ -2005,8 +2025,8 @@ ${stateConstants}
 
         Pose pose = follower.pose();
 
-        telemetry.addData("Path State", pathState);
-        telemetry.addData("State Time (s)", "%.2f", stateElapsedSeconds());
+        telemetry.addData("Path State", stateName());
+        telemetry.addData("Idle / State Time (s)", "%.2f", stateElapsedSeconds());
         telemetry.addData("Balls fed", ballsFed);
         telemetry.addData("Launcher velocity", "%.0f", launcher.getVelocity());
         telemetry.addData("X", pose.x());
@@ -2069,6 +2089,13 @@ ${switchCases}            case STATE_DONE:
         }
         if (leftIntakeServo != null) {
             leftIntakeServo.setPower(0);
+        }
+    }
+
+    private String stateName() {
+        switch (pathState) {
+${stateNameCases}            default:
+                return "Unknown";
         }
     }
 
@@ -2135,14 +2162,14 @@ ${pathConstructorBody.trimEnd()}
         .replace(/("[^"\n]*")/g, (m) => stash('st', m))
         .replace(/(@[A-Za-z0-9_]+)/g, (m) => stash('an', m))
         .replace(/\b(package|import|public|private|static|final|class|extends|void|int|double|boolean|long|new|if|else|switch|case|break|default|return)\b/g, (m) => stash('kw', m))
-        .replace(/\b(OpMode|Follower|Pose|Path|PoseFactory|DcMotorEx|DcMotor|CRServo|Servo|PIDFCoefficients|AutoPaths|System|Math)\b/g, (m) => stash('ty', m))
+        .replace(/\b(OpMode|Follower|Pose|Path|PoseFactory|DcMotorEx|DcMotor|CRServo|Servo|PIDFCoefficients|AutoPaths|System|Math|String)\b/g, (m) => stash('ty', m))
         .replace(/\b(\d+\.\d+|\d+)\b/g, (m) => stash('nu', m));
 
       return out.replace(/@@TOK(\d+)@@/g, (_, idx) => tokens[Number(idx)]);
     }
 
     // =========================================================================
-    // 9. COPY, DOWNLOAD & OFFLINE SAVE
+    // 9. COPY, DOWNLOAD & CLEAN OFFLINE SAVE
     // =========================================================================
     function copyJava() {
       const text = document.getElementById('codePlain').value;
@@ -2176,7 +2203,11 @@ ${pathConstructorBody.trimEnd()}
     }
 
     function saveOfflineCopy() {
-      const html = '<!DOCTYPE html>\n' + document.documentElement.outerHTML;
+      const clone = document.documentElement.cloneNode(true);
+      clone.querySelector('#stopList').innerHTML = '';
+      clone.querySelector('#codeHighlighted').innerHTML = '';
+      clone.querySelector('#codePlain').textContent = '';
+      const html = '<!DOCTYPE html>\n' + clone.outerHTML;
       const blob = new Blob([html], { type: 'text/html;charset=utf-8' });
       const url = URL.createObjectURL(blob);
       const a = document.createElement('a');
@@ -2184,7 +2215,7 @@ ${pathConstructorBody.trimEnd()}
       a.download = 'index.html';
       a.click();
       URL.revokeObjectURL(url);
-      showToast('Saved offline index.html!');
+      showToast('Saved clean offline index.html!');
     }
 
     let toastTimer = null;
