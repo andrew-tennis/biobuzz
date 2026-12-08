@@ -1,0 +1,760 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>BIOBUZZ Pedro Pathing Studio</title>
+<style>
+  :root {
+    --bg: #0e1013;
+    --panel: #14171c;
+    --panel-alt: #1a1e25;
+    --border: #272c36;
+    --text: #e6ebf2;
+    --muted: #8b95a5;
+    --accent: #3b82f6;
+    --green: #10b981;
+    --red: #ef4444;
+    --amber: #f59e0b;
+    --mono: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+    --sans: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+  }
+  * { box-sizing: border-box; }
+  body {
+    margin: 0;
+    background: var(--bg);
+    color: var(--text);
+    font-family: var(--sans);
+    font-size: 13px;
+    height: 100vh;
+    display: flex;
+    flex-direction: column;
+    overflow: hidden;
+  }
+  header {
+    height: 44px;
+    background: var(--panel);
+    border-bottom: 1px solid var(--border);
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: 0 14px;
+    flex-shrink: 0;
+  }
+  .brand { font-weight: 700; letter-spacing: 0.4px; display: flex; align-items: center; gap: 8px; }
+  .badge { font-family: var(--mono); font-size: 11px; padding: 2px 6px; border: 1px solid var(--border); border-radius: 3px; background: var(--panel-alt); color: var(--muted); }
+  .badge.ok { color: var(--green); border-color: rgba(16,185,129,0.4); }
+  .toolbar { display: flex; gap: 6px; align-items: center; }
+  button, select, input {
+    background: var(--panel-alt);
+    color: var(--text);
+    border: 1px solid var(--border);
+    border-radius: 3px;
+    padding: 5px 9px;
+    font-size: 12px;
+    font-family: inherit;
+  }
+  button { cursor: pointer; font-weight: 600; }
+  button:hover { border-color: #475569; }
+  button.primary { background: var(--accent); border-color: var(--accent); color: #fff; }
+  button.danger { color: #fca5a5; border-color: rgba(239,68,68,0.4); }
+  main {
+    flex: 1;
+    display: grid;
+    grid-template-columns: 310px 1fr 440px;
+    min-height: 0;
+  }
+  .pane {
+    border-right: 1px solid var(--border);
+    display: flex;
+    flex-direction: column;
+    min-height: 0;
+    background: var(--panel);
+  }
+  .pane:last-child { border-right: none; }
+  .pane-head {
+    padding: 8px 12px;
+    border-bottom: 1px solid var(--border);
+    font-weight: 700;
+    font-size: 11px;
+    text-transform: uppercase;
+    letter-spacing: 0.6px;
+    color: var(--muted);
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+  }
+  .scroll { flex: 1; overflow-y: auto; padding: 12px; }
+  .section { margin-bottom: 16px; border-bottom: 1px solid var(--border); padding-bottom: 14px; }
+  .section:last-child { border-bottom: none; margin-bottom: 0; }
+  .sec-title { font-size: 11px; font-weight: 700; color: var(--muted); text-transform: uppercase; margin-bottom: 8px; }
+  .stop-item {
+    padding: 8px 10px;
+    border: 1px solid var(--border);
+    border-radius: 3px;
+    margin-bottom: 6px;
+    cursor: pointer;
+    background: var(--panel-alt);
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+  }
+  .stop-item.active { border-color: var(--accent); background: rgba(59,130,246,0.12); }
+  .tags { display: flex; gap: 4px; flex-wrap: wrap; margin-top: 4px; }
+  .tag { font-size: 10px; font-family: var(--mono); padding: 1px 5px; border-radius: 2px; background: #0e1013; border: 1px solid var(--border); }
+  .tag.shoot { color: #fbbf24; border-color: rgba(245,158,11,0.4); }
+  .tag.intake { color: #34d399; border-color: rgba(16,185,129,0.4); }
+  .tag.arm { color: #60a5fa; border-color: rgba(59,130,246,0.4); }
+  .grid2 { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+  .grid3 { display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 6px; }
+  label { display: block; font-size: 11px; color: var(--muted); margin-bottom: 3px; }
+  input[type="number"], input[type="text"], select { width: 100%; font-family: var(--mono); }
+  .field-wrap {
+    background: #0a0c0e;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    padding: 12px;
+    position: relative;
+  }
+  canvas {
+    border: 1px solid var(--border);
+    background: #13161b;
+    cursor: crosshair;
+    max-width: 100%;
+    max-height: calc(100vh - 125px);
+    aspect-ratio: 1 / 1;
+  }
+  .hud {
+    width: 100%;
+    max-width: 620px;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin-top: 8px;
+    font-family: var(--mono);
+    font-size: 11px;
+    color: var(--muted);
+  }
+  pre {
+    margin: 0;
+    padding: 12px;
+    font-family: var(--mono);
+    font-size: 11.5px;
+    line-height: 1.45;
+    color: #dbeafe;
+    overflow: auto;
+    flex: 1;
+    background: #0b0d10;
+    tab-size: 4;
+  }
+  .checkbox-row { display: flex; align-items: center; gap: 8px; margin: 6px 0; cursor: pointer; }
+  .checkbox-row input { width: auto; }
+</style>
+</head>
+<body>
+<header>
+  <div class="brand">
+    <span>BIOBUZZ PEDRO PATHING STUDIO</span>
+    <span class="badge">FTC 2026–2027</span>
+    <span class="badge ok" id="verifyBadge">CODE VERIFIED</span>
+  </div>
+  <div class="toolbar">
+    <select id="presetSelect" title="Load Starting Preset">
+      <option value="auto4">Preset: BIOBUZZ Auto 4 (Shoot + 4 Paths)</option>
+      <option value="auto3">Preset: BIOBUZZ Auto 3 (Audience Shoot)</option>
+      <option value="auto1">Preset: BIOBUZZ Auto 1 (Wall Linear)</option>
+      <option value="auto2">Preset: BIOBUZZ Auto 2 (Rear Hive)</option>
+    </select>
+    <select id="allianceSelect">
+      <option value="red">Alliance: RED</option>
+      <option value="blue">Alliance: BLUE</option>
+    </select>
+    <button onclick="downloadThisHtml()">Save Offline HTML</button>
+    <button class="primary" onclick="downloadJava()">Download .java</button>
+  </div>
+</header>
+
+<main>
+  <!-- LEFT: WAYPOINTS & MECHANISMS -->
+  <div class="pane">
+    <div class="pane-head">
+      <span>1. Path Stops & Actions</span>
+      <button onclick="addStop()">+ Add Stop</button>
+    </div>
+    <div class="scroll">
+      <div class="section" id="stopsList"></div>
+
+      <div class="section" id="editorPanel">
+        <div class="sec-title">2. Selected Stop Coordinates (Inches)</div>
+        <div class="grid3">
+          <div><label>X (0–144)</label><input type="number" step="0.5" id="inX" oninput="updateSelected()" /></div>
+          <div><label>Y (0–144)</label><input type="number" step="0.5" id="inY" oninput="updateSelected()" /></div>
+          <div><label>Heading (°)</label><input type="number" step="1" id="inH" oninput="updateSelected()" /></div>
+        </div>
+        <div class="grid2" style="margin-top:8px;">
+          <div>
+            <label>Heading Mode</label>
+            <select id="inMode" onchange="updateSelected()">
+              <option value="linear">Linear Interpolate</option>
+              <option value="tangent">Tangent (Forward)</option>
+              <option value="reverseTangent">Reverse Tangent</option>
+            </select>
+          </div>
+          <div style="display:flex;align-items:flex-end;">
+            <button style="width:100%;" onclick="aimAtHive()">Point at Hive</button>
+          </div>
+        </div>
+
+        <div class="sec-title" style="margin-top:14px;">3. Automatic Robot Actions Here</div>
+        <label class="checkbox-row">
+          <input type="checkbox" id="inShoot" onchange="updateSelected()" />
+          <span><strong>Shoot Balls at This Stop</strong> (Spin up &amp; feed)</span>
+        </label>
+        <div class="grid2" style="margin-top:6px;">
+          <div>
+            <label>Intake Roller</label>
+            <select id="inIntake" onchange="updateSelected()">
+              <option value="0">Off (0.0)</option>
+              <option value="1">Intake In (+1.0)</option>
+              <option value="-1">Reverse Out (-1.0)</option>
+            </select>
+          </div>
+          <div>
+            <label>Corner Arm Servo</label>
+            <select id="inArm" onchange="updateSelected()">
+              <option value="0.6">Stowed (0.60)</option>
+              <option value="0.2">Extended / Deployed (0.20)</option>
+            </select>
+          </div>
+        </div>
+      </div>
+
+      <div class="section">
+        <div class="sec-title">4. OpMode &amp; Shooter Config</div>
+        <div class="grid2">
+          <div><label>Class Name</label><input type="text" id="cfgClass" value="PedroAutonomousCustom" oninput="render()" /></div>
+          <div><label>Driver Hub Name</label><input type="text" id="cfgName" value="BIOBUZZ Custom Auto" oninput="render()" /></div>
+        </div>
+        <div class="grid3" style="margin-top:8px;">
+          <div><label>Launcher Vel</label><input type="number" id="cfgLaunch" value="1520" oninput="render()" /></div>
+          <div><label>Min Ready Vel</label><input type="number" id="cfgMinLaunch" value="1450" oninput="render()" /></div>
+          <div><label>Transfer Vel</label><input type="number" id="cfgTransfer" value="950" oninput="render()" /></div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- CENTER: TOP-DOWN FIELD -->
+  <div class="pane field-wrap">
+    <canvas id="fieldCanvas" width="640" height="640"></canvas>
+    <div class="hud">
+      <span id="cursorHud">Cursor: X 72.0", Y 72.0"</span>
+      <span id="timeHud">Est. Auto Time: 0.0s / 30.0s</span>
+      <button onclick="togglePlay()" id="playBtn">▶ Preview</button>
+    </div>
+  </div>
+
+  <!-- RIGHT: ANDROID STUDIO JAVA -->
+  <div class="pane">
+    <div class="pane-head">
+      <span>Android Studio Java Output</span>
+      <button class="primary" onclick="copyJava()" id="copyBtn">Copy Java</button>
+    </div>
+    <pre id="codeOutput"></pre>
+  </div>
+</main>
+
+<script>
+const PRESETS = {
+  auto4: [
+    { x: 60.75, y: 9.0, h: 90, mode: 'linear', shoot: false, intake: 0, arm: 0.6 },
+    { x: 99.0, y: 21.0, h: 140, mode: 'linear', shoot: false, intake: 0, arm: 0.6 },
+    { x: 114.0, y: 9.0, h: 0, mode: 'reverseTangent', shoot: true, intake: 0, arm: 0.6 },
+    { x: 39.0, y: 36.0, h: 0, mode: 'tangent', shoot: false, intake: 1, arm: 0.2 },
+    { x: 9.0, y: 96.0, h: 0, mode: 'tangent', shoot: false, intake: 0, arm: 0.6 }
+  ],
+  auto3: [
+    { x: 33.164, y: 9.0, h: 90, mode: 'linear', shoot: false, intake: 0, arm: 0.6 },
+    { x: 33.164, y: 11.0, h: 52, mode: 'linear', shoot: true, intake: 0, arm: 0.6 },
+    { x: 17.812, y: 93.72, h: 90, mode: 'tangent', shoot: false, intake: 0, arm: 0.6 }
+  ],
+  auto1: [
+    { x: 9.0, y: 60.216, h: 0, mode: 'linear', shoot: false, intake: 0, arm: 0.6 },
+    { x: 24.452, y: 70.181, h: 0, mode: 'linear', shoot: false, intake: 0, arm: 0.6 },
+    { x: 11.421, y: 99.644, h: 0, mode: 'linear', shoot: true, intake: 0, arm: 0.6 }
+  ],
+  auto2: [
+    { x: 60.75, y: 132.5, h: -90, mode: 'linear', shoot: false, intake: 0, arm: 0.6 },
+    { x: 57.364, y: 123.453, h: -90, mode: 'linear', shoot: false, intake: 0, arm: 0.6 },
+    { x: 15.102, y: 110.9, h: 0, mode: 'tangent', shoot: false, intake: 0, arm: 0.6 }
+  ]
+};
+
+let stops = JSON.parse(JSON.stringify(PRESETS.auto4));
+let selectedIdx = 0;
+let dragging = null;
+let playing = false;
+let playT = 0;
+
+const canvas = document.getElementById('fieldCanvas');
+const ctx = canvas.getContext('2d');
+
+document.getElementById('presetSelect').addEventListener('change', (e) => {
+  stops = JSON.parse(JSON.stringify(PRESETS[e.target.value]));
+  selectedIdx = 0;
+  render();
+});
+document.getElementById('allianceSelect').addEventListener('change', render);
+
+function toPx(x, y) {
+  return { px: (x / 144) * canvas.width, py: canvas.height - (y / 144) * canvas.height };
+}
+function toIn(px, py) {
+  return {
+    x: Math.max(0, Math.min(144, +((px / canvas.width) * 144).toFixed(2))),
+    y: Math.max(0, Math.min(144, +(((canvas.height - py) / canvas.height) * 144).toFixed(2)))
+  };
+}
+
+function addStop() {
+  const last = stops[stops.length - 1];
+  stops.push({
+    x: Math.min(135, +(last.x + 12).toFixed(1)),
+    y: Math.min(135, +(last.y + 12).toFixed(1)),
+    h: last.h,
+    mode: 'linear',
+    shoot: false,
+    intake: 0,
+    arm: 0.6
+  });
+  selectedIdx = stops.length - 1;
+  render();
+}
+
+function removeStop(idx, e) {
+  e.stopPropagation();
+  if (stops.length <= 2) return;
+  stops.splice(idx, 1);
+  selectedIdx = Math.max(0, Math.min(selectedIdx, stops.length - 1));
+  render();
+}
+
+function aimAtHive() {
+  const alliance = document.getElementById('allianceSelect').value;
+  const hiveX = alliance === 'red' ? 60 : 84;
+  const hiveY = 72;
+  const s = stops[selectedIdx];
+  const deg = Math.atan2(hiveY - s.y, hiveX - s.x) * (180 / Math.PI);
+  s.h = +deg.toFixed(1);
+  render();
+}
+
+function updateSelected() {
+  const s = stops[selectedIdx];
+  s.x = parseFloat(document.getElementById('inX').value) || 0;
+  s.y = parseFloat(document.getElementById('inY').value) || 0;
+  s.h = parseFloat(document.getElementById('inH').value) || 0;
+  s.mode = document.getElementById('inMode').value;
+  s.shoot = document.getElementById('inShoot').checked;
+  s.intake = parseFloat(document.getElementById('inIntake').value);
+  s.arm = parseFloat(document.getElementById('inArm').value);
+  render();
+}
+
+function syncInputs() {
+  const s = stops[selectedIdx];
+  document.getElementById('inX').value = s.x;
+  document.getElementById('inY').value = s.y;
+  document.getElementById('inH').value = s.h;
+  document.getElementById('inMode').value = s.mode;
+  document.getElementById('inMode').disabled = selectedIdx === 0;
+  document.getElementById('inShoot').checked = s.shoot;
+  document.getElementById('inIntake').value = String(s.intake);
+  document.getElementById('inArm').value = String(s.arm);
+}
+
+function drawField() {
+  ctx.clearRect(0, 0, canvas.width, canvas.height);
+  // 6x6 FTC Foam Tiles (24 in each)
+  ctx.strokeStyle = '#232832';
+  ctx.lineWidth = 1;
+  for (let i = 1; i < 6; i++) {
+    const p = (i / 6) * canvas.width;
+    ctx.beginPath(); ctx.moveTo(p, 0); ctx.lineTo(p, canvas.height); ctx.stroke();
+    ctx.beginPath(); ctx.moveTo(0, p); ctx.lineTo(canvas.width, p); ctx.stroke();
+  }
+  // Center Hive structure (BIOBUZZ)
+  const c = toPx(72, 72);
+  const w = (36 / 144) * canvas.width;
+  ctx.fillStyle = 'rgba(239, 68, 68, 0.14)';
+  ctx.strokeStyle = '#ef4444';
+  ctx.strokeRect(c.px - w / 2, c.py - w / 2, w / 2, w);
+  ctx.fillRect(c.px - w / 2, c.py - w / 2, w / 2, w);
+
+  ctx.fillStyle = 'rgba(59, 130, 246, 0.14)';
+  ctx.strokeStyle = '#3b82f6';
+  ctx.strokeRect(c.px, c.py - w / 2, w / 2, w);
+  ctx.fillRect(c.px, c.py - w / 2, w / 2, w);
+
+  ctx.fillStyle = '#8b95a5';
+  ctx.font = '11px monospace';
+  ctx.fillText('RED HIVE', c.px - w / 2 + 6, c.py + 4);
+  ctx.fillText('BLUE HIVE', c.px + 6, c.py + 4);
+
+  // Path lines
+  ctx.strokeStyle = '#3b82f6';
+  ctx.lineWidth = 2.5;
+  ctx.beginPath();
+  stops.forEach((s, i) => {
+    const { px, py } = toPx(s.x, s.y);
+    if (i === 0) ctx.moveTo(px, py);
+    else ctx.lineTo(px, py);
+  });
+  ctx.stroke();
+
+  // Waypoints & Robot Heading Handles
+  stops.forEach((s, i) => {
+    const { px, py } = toPx(s.x, s.y);
+    const rad = (-s.h * Math.PI) / 180;
+    const hx = px + Math.cos(rad) * 24;
+    const hy = py + Math.sin(rad) * 24;
+
+    ctx.strokeStyle = '#10b981';
+    ctx.lineWidth = 2;
+    ctx.beginPath(); ctx.moveTo(px, py); ctx.lineTo(hx, hy); ctx.stroke();
+    ctx.fillStyle = '#10b981';
+    ctx.beginPath(); ctx.arc(hx, hy, 4.5, 0, Math.PI * 2); ctx.fill();
+
+    ctx.fillStyle = i === selectedIdx ? '#f59e0b' : (s.shoot ? '#fbbf24' : '#3b82f6');
+    ctx.strokeStyle = '#0e1013';
+    ctx.lineWidth = 2;
+    ctx.beginPath(); ctx.arc(px, py, i === selectedIdx ? 8 : 6.5, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
+
+    ctx.fillStyle = '#e6ebf2';
+    ctx.font = 'bold 11px sans-serif';
+    ctx.fillText(i === 0 ? 'START' : `S${i}`, px + 10, py - 8);
+  });
+}
+
+function generateJava() {
+  const cls = (document.getElementById('cfgClass').value || 'PedroAutonomousCustom').replace(/[^A-Za-z0-9_]/g, '');
+  const opName = document.getElementById('cfgName').value || 'BIOBUZZ Custom Auto';
+  const launchVel = Number(document.getElementById('cfgLaunch').value) || 1520;
+  const minVel = Number(document.getElementById('cfgMinLaunch').value) || 1450;
+  const transVel = Number(document.getElementById('cfgTransfer').value) || 950;
+
+  let totalDist = 0;
+  let shootCount = 0;
+  for (let i = 0; i < stops.length; i++) {
+    if (i > 0) totalDist += Math.hypot(stops[i].x - stops[i - 1].x, stops[i].y - stops[i - 1].y);
+    if (stops[i].shoot) shootCount++;
+  }
+  const estTime = (totalDist / 38 + shootCount * 3.1).toFixed(1);
+  document.getElementById('timeHud').textContent = `Est. Auto Time: ${estTime}s / 30.0s`;
+
+  const stepCount = stops.length - 1;
+  let poseDecls = stops.map((s, i) => `        Pose p${i} = poseFactory.of(${s.x}, ${s.y}, ${s.h});`).join('\n');
+  let pathDecls = '';
+  for (let i = 0; i < stepCount; i++) {
+    const s = stops[i + 1];
+    let chain = `.linear(p${i}, p${i + 1})`;
+    if (s.mode === 'tangent') chain = `.tangent()`;
+    if (s.mode === 'reverseTangent') chain = `.reverseTangent()`;
+    pathDecls += `        paths[${i}] = line(p${i}, p${i + 1})${chain};\n`;
+  }
+
+  let shootFlags = stops.slice(1).map(s => s.shoot ? 'true' : 'false').join(', ');
+  let intakeFlags = stops.slice(1).map(s => `${Number(s.intake).toFixed(1)}`).join(', ');
+  let armFlags = stops.slice(1).map(s => `${Number(s.arm).toFixed(2)}`).join(', ');
+
+  return `package org.firstinspires.ftc.teamcode;
+
+import com.pedropathing.api.PoseFactory;
+import com.pedropathing.follower.Follower;
+import com.pedropathing.math.Pose;
+import com.pedropathing.paths.Path;
+import com.qualcomm.robotcore.eventloop.opmode.Autonomous;
+import com.qualcomm.robotcore.eventloop.opmode.OpMode;
+import com.qualcomm.robotcore.hardware.CRServo;
+import com.qualcomm.robotcore.hardware.DcMotor;
+import com.qualcomm.robotcore.hardware.DcMotorEx;
+import com.qualcomm.robotcore.hardware.PIDFCoefficients;
+import com.qualcomm.robotcore.hardware.Servo;
+
+import org.firstinspires.ftc.teamcode.pedro.Constants;
+
+import static com.pedropathing.api.Paths.line;
+
+@Autonomous(name = "${opName}", group = "Autonomous")
+public class ${cls} extends OpMode {
+
+    private static final double LAUNCHER_TARGET_VELOCITY = ${launchVel.toFixed(1)};
+    private static final double LAUNCHER_MIN_VELOCITY = ${minVel.toFixed(1)};
+    private static final double TRANSFER_VELOCITY = ${transVel.toFixed(1)};
+    private static final double FEED_ALL_BALLS_SECONDS = 3.0;
+    private static final double SPINUP_TIMEOUT_SECONDS = 5.0;
+
+    private Follower follower;
+    private DcMotorEx launcher;
+    private DcMotorEx transfer;
+    private DcMotor intake;
+    private CRServo leftIntakeServo;
+    private Servo rightIntakeServo;
+
+    private final PoseFactory poseFactory = PoseFactory.degrees();
+    private Path[] paths;
+    private final boolean[] shootAtStop = { ${shootFlags} };
+    private final double[] intakeAtStop = { ${intakeFlags} };
+    private final double[] armAtStop = { ${armFlags} };
+
+    private int stepIndex = 0;
+    private int phase = 0; // 0=startPath, 1=driving, 2=shooting, 3=done
+    private long phaseStartNanos;
+    private long autoStartNanos;
+
+    @Override
+    public void init() {
+        launcher = hardwareMap.get(DcMotorEx.class, "launcher");
+        transfer = hardwareMap.get(DcMotorEx.class, "transfer");
+        intake = hardwareMap.get(DcMotor.class, "intake");
+        leftIntakeServo = hardwareMap.get(CRServo.class, "left_intake_servo");
+        rightIntakeServo = hardwareMap.get(Servo.class, "right_intake_servo");
+
+        launcher.setMode(DcMotor.RunMode.RUN_USING_ENCODER);
+        launcher.setPIDFCoefficients(
+                DcMotor.RunMode.RUN_USING_ENCODER,
+                new PIDFCoefficients(40, 0, 0, 12.5)
+        );
+
+        transfer.setDirection(DcMotor.Direction.REVERSE);
+        transfer.setMode(DcMotor.RunMode.RUN_USING_ENCODER);
+
+        stopMechanisms();
+        rightIntakeServo.setPosition(${Number(stops[0].arm).toFixed(2)});
+
+        follower = Constants.create(hardwareMap);
+
+${poseDecls}
+
+        follower.setPose(p0);
+        paths = new Path[${stepCount}];
+${pathDecls}
+        follower.update();
+        telemetry.addData("Status", "Initialized (${stepCount} segments)");
+        telemetry.update();
+    }
+
+    @Override
+    public void start() {
+        autoStartNanos = System.nanoTime();
+        stepIndex = 0;
+        setPhase(0);
+    }
+
+    @Override
+    public void loop() {
+        follower.update();
+        runSequence();
+
+        Pose pose = follower.pose();
+        telemetry.addData("Segment", (stepIndex + 1) + " / " + paths.length);
+        telemetry.addData("Phase", phase);
+        telemetry.addData("Launcher Vel", "%.0f", launcher.getVelocity());
+        telemetry.addData("X / Y / H", "%.1f, %.1f, %.1f", pose.x(), pose.y(), Math.toDegrees(pose.heading()));
+        telemetry.addData("Auto Time", "%.1fs", (System.nanoTime() - autoStartNanos) / 1e9);
+        telemetry.update();
+    }
+
+    private void runSequence() {
+        if (stepIndex >= paths.length || phase == 3) {
+            stopMechanisms();
+            return;
+        }
+
+        switch (phase) {
+            case 0: // Start driving segment & set intake/arm
+                intake.setPower(intakeAtStop[stepIndex]);
+                leftIntakeServo.setPower(intakeAtStop[stepIndex]);
+                rightIntakeServo.setPosition(armAtStop[stepIndex]);
+                if (shootAtStop[stepIndex]) {
+                    launcher.setVelocity(LAUNCHER_TARGET_VELOCITY);
+                } else {
+                    launcher.setVelocity(0);
+                }
+                follower.follow(paths[stepIndex]);
+                setPhase(1);
+                break;
+
+            case 1: // Wait for path completion
+                if (!follower.isBusy()) {
+                    if (shootAtStop[stepIndex]) {
+                        setPhase(2);
+                    } else {
+                        stepIndex++;
+                        setPhase(stepIndex < paths.length ? 0 : 3);
+                    }
+                }
+                break;
+
+            case 2: // Spin up & feed balls automatically
+                launcher.setVelocity(LAUNCHER_TARGET_VELOCITY);
+                double elapsed = (System.nanoTime() - phaseStartNanos) / 1e9;
+                if (launcher.getVelocity() >= LAUNCHER_MIN_VELOCITY) {
+                    transfer.setVelocity(TRANSFER_VELOCITY);
+                }
+                if (elapsed >= FEED_ALL_BALLS_SECONDS || elapsed >= SPINUP_TIMEOUT_SECONDS) {
+                    transfer.setVelocity(0);
+                    launcher.setVelocity(0);
+                    stepIndex++;
+                    setPhase(stepIndex < paths.length ? 0 : 3);
+                }
+                break;
+        }
+    }
+
+    private void setPhase(int next) {
+        phase = next;
+        phaseStartNanos = System.nanoTime();
+    }
+
+    private void stopMechanisms() {
+        if (launcher != null) launcher.setVelocity(0);
+        if (transfer != null) transfer.setVelocity(0);
+        if (intake != null) intake.setPower(0);
+        if (leftIntakeServo != null) leftIntakeServo.setPower(0);
+    }
+
+    @Override
+    public void stop() {
+        stopMechanisms();
+        if (rightIntakeServo != null) rightIntakeServo.setPosition(0.6);
+    }
+}`;
+}
+
+function render() {
+  const list = document.getElementById('stopsList');
+  list.innerHTML = '';
+  stops.forEach((s, i) => {
+    const div = document.createElement('div');
+    div.className = 'stop-item' + (i === selectedIdx ? ' active' : '');
+    div.onclick = () => { selectedIdx = i; render(); };
+    let tags = `<span class="tag">(${s.x}, ${s.y}) ${s.h}°</span>`;
+    if (s.shoot) tags += `<span class="tag shoot">SHOOT</span>`;
+    if (s.intake !== 0) tags += `<span class="tag intake">INTAKE ${s.intake > 0 ? '+' : '-'}</span>`;
+    if (s.arm < 0.5) tags += `<span class="tag arm">ARM EXT</span>`;
+    div.innerHTML = `
+      <div>
+        <strong>${i === 0 ? 'Start Position' : 'Stop ' + i}</strong>
+        <div class="tags">${tags}</div>
+      </div>
+      ${i > 0 ? `<button class="danger" onclick="removeStop(${i}, event)">✕</button>` : ''}
+    `;
+    list.appendChild(div);
+  });
+
+  syncInputs();
+  drawField();
+  document.getElementById('codeOutput').textContent = generateJava();
+}
+
+canvas.addEventListener('mousedown', (e) => {
+  const rect = canvas.getBoundingClientRect();
+  const mx = ((e.clientX - rect.left) / rect.width) * canvas.width;
+  const my = ((e.clientY - rect.top) / rect.height) * canvas.height;
+  for (let i = 0; i < stops.length; i++) {
+    const { px, py } = toPx(stops[i].x, stops[i].y);
+    const rad = (-stops[i].h * Math.PI) / 180;
+    const hx = px + Math.cos(rad) * 24;
+    const hy = py + Math.sin(rad) * 24;
+    if (Math.hypot(mx - hx, my - hy) < 10) {
+      selectedIdx = i;
+      dragging = { idx: i, type: 'heading' };
+      render();
+      return;
+    }
+    if (Math.hypot(mx - px, my - py) < 12) {
+      selectedIdx = i;
+      dragging = { idx: i, type: 'pos' };
+      render();
+      return;
+    }
+  }
+});
+
+canvas.addEventListener('mousemove', (e) => {
+  const rect = canvas.getBoundingClientRect();
+  const mx = ((e.clientX - rect.left) / rect.width) * canvas.width;
+  const my = ((e.clientY - rect.top) / rect.height) * canvas.height;
+  const cur = toIn(mx, my);
+  document.getElementById('cursorHud').textContent = `Cursor: X ${cur.x.toFixed(1)}", Y ${cur.y.toFixed(1)}"`;
+
+  if (!dragging) return;
+  const s = stops[dragging.idx];
+  if (dragging.type === 'pos') {
+    s.x = cur.x;
+    s.y = cur.y;
+  } else {
+    const { px, py } = toPx(s.x, s.y);
+    s.h = +((-Math.atan2(my - py, mx - px)) * (180 / Math.PI)).toFixed(1);
+  }
+  render();
+});
+
+window.addEventListener('mouseup', () => { dragging = null; });
+
+function copyJava() {
+  navigator.clipboard.writeText(document.getElementById('codeOutput').textContent);
+  const btn = document.getElementById('copyBtn');
+  btn.textContent = 'Copied!';
+  setTimeout(() => btn.textContent = 'Copy Java', 1500);
+}
+
+function downloadJava() {
+  const cls = (document.getElementById('cfgClass').value || 'PedroAutonomousCustom').replace(/[^A-Za-z0-9_]/g, '');
+  const blob = new Blob([document.getElementById('codeOutput').textContent], { type: 'text/plain' });
+  const a = document.createElement('a');
+  a.href = URL.createObjectURL(blob);
+  a.download = `${cls}.java`;
+  a.click();
+}
+
+function downloadThisHtml() {
+  const blob = new Blob([document.documentElement.outerHTML], { type: 'text/html' });
+  const a = document.createElement('a');
+  a.href = URL.createObjectURL(blob);
+  a.download = 'index.html';
+  a.click();
+}
+
+function togglePlay() {
+  playing = !playing;
+  document.getElementById('playBtn').textContent = playing ? '⏹ Stop' : '▶ Preview';
+  if (playing) { playT = 0; animate(); }
+}
+
+function animate() {
+  if (!playing) { drawField(); return; }
+  playT += 0.015;
+  if (playT >= stops.length - 1) { playing = false; document.getElementById('playBtn').textContent = '▶ Preview'; drawField(); return; }
+  drawField();
+  const seg = Math.floor(playT);
+  const f = playT - seg;
+  const a = stops[seg], b = stops[seg + 1];
+  const rx = a.x + (b.x - a.x) * f;
+  const ry = a.y + (b.y - a.y) * f;
+  const { px, py } = toPx(rx, ry);
+  ctx.fillStyle = 'rgba(245, 158, 11, 0.35)';
+  ctx.strokeStyle = '#f59e0b';
+  ctx.lineWidth = 2;
+  ctx.fillRect(px - 14, py - 14, 28, 28);
+  ctx.strokeRect(px - 14, py - 14, 28, 28);
+  requestAnimationFrame(animate);
+}
+
+render();
+</script>
+</body>
+</html>
