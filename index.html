@@ -28,7 +28,7 @@
       --mono: "JetBrains Mono", "SF Mono", Menlo, Monaco, Consolas, monospace;
     }
 
-    * {
+    *, *::before, *::after {
       box-sizing: border-box;
       margin: 0;
       padding: 0;
@@ -865,7 +865,7 @@
 
       <div id="verifyBar" class="verify-bar">
         <span id="verifyMsg">✓ Verified: Valid Pedro Pathing API, Hardware Names &amp; &lt;30s Timer</span>
-        <span id="verifyTime" class="mono font-bold">0.0s</span>
+        <span id="verifyTime" class="mono" style="font-weight: 700;">0.0s</span>
       </div>
 
       <pre id="codeHighlighted" class="code-scroll"></pre>
@@ -1088,7 +1088,6 @@
     function aimAtHive() {
       const s = stops[selectedIdx];
       if (!s) return;
-      // Central Hive target coordinates
       const hiveX = alliance === 'RED' ? 56.0 : 88.0;
       const hiveY = 72.0;
       const rad = Math.atan2(hiveY - s.y, hiveX - s.x);
@@ -1336,17 +1335,14 @@
       const fh = br.y - tl.y;
       const sc = tl.scale;
 
-      // Dark mat background
       ctx.fillStyle = '#181c24';
       ctx.fillRect(tl.x, tl.y, fw, fh);
 
-      // Subtle Red / Blue half tint
       ctx.fillStyle = alliance === 'RED' ? 'rgba(239, 68, 68, 0.08)' : 'rgba(239, 68, 68, 0.03)';
       ctx.fillRect(tl.x, tl.y, fw / 2, fh);
       ctx.fillStyle = alliance === 'BLUE' ? 'rgba(59, 130, 246, 0.08)' : 'rgba(59, 130, 246, 0.03)';
       ctx.fillRect(tl.x + fw / 2, tl.y, fw / 2, fh);
 
-      // 6x6 Foam Tiles (24 inches each)
       const cols = ['A', 'B', 'C', 'D', 'E', 'F'];
       ctx.strokeStyle = '#252b38';
       ctx.lineWidth = 1;
@@ -1375,7 +1371,6 @@
         }
       }
 
-      // Center dashed line
       ctx.save();
       ctx.setLineDash([5, 5]);
       ctx.strokeStyle = '#3b4354';
@@ -1385,7 +1380,6 @@
       ctx.stroke();
       ctx.restore();
 
-      // Red Loading Zone & Garden
       const rlz = toCanvas(0, 120);
       ctx.strokeStyle = '#ef4444';
       ctx.fillStyle = 'rgba(239, 68, 68, 0.16)';
@@ -1397,7 +1391,6 @@
       ctx.fillStyle = '#ef4444';
       ctx.fillRect(rg.x, rg.y, 28 * sc, 4 * sc);
 
-      // Blue Loading Zone & Garden
       const blz = toCanvas(130, 48);
       ctx.strokeStyle = '#3b82f6';
       ctx.fillStyle = 'rgba(59, 130, 246, 0.16)';
@@ -1408,7 +1401,6 @@
       ctx.fillStyle = '#3b82f6';
       ctx.fillRect(bg.x, bg.y, 28 * sc, 4 * sc);
 
-      // 4 Flowers
       [
         { x: 0, y: 48 },
         { x: 48, y: 144 },
@@ -1426,7 +1418,6 @@
         ctx.fill();
       });
 
-      // Central Hives
       const bw = 20 * sc;
       const bh = 16 * sc;
       const rTop = toCanvas(48, 92);
@@ -1458,12 +1449,10 @@
       ctx.fillStyle = '#93c5fd';
       ctx.fillText('BLUE HIVE', bTop.x + bw / 2, bTop.y - 6);
 
-      // Outer Field Wall
       ctx.strokeStyle = '#475569';
       ctx.lineWidth = 2;
       ctx.strokeRect(tl.x, tl.y, fw, fh);
 
-      // Aiming dashed line from shooting stops to target Hive
       const targetHive = alliance === 'RED' ? toCanvas(56, 72) : toCanvas(88, 72);
       stops.forEach(s => {
         if (s.shoot) {
@@ -1480,7 +1469,6 @@
         }
       });
 
-      // Driving Path Line
       if (stops.length > 1) {
         ctx.save();
         ctx.strokeStyle = '#10b981';
@@ -1495,7 +1483,6 @@
         ctx.restore();
       }
 
-      // Simulated 18"x18" Robot Box
       const sim = getSimState(simProgress);
       const rc = toCanvas(sim.x, sim.y);
       const rSize = 18 * sc;
@@ -1509,11 +1496,9 @@
       ctx.fillRect(-rSize / 2, -rSize / 2, rSize, rSize);
       ctx.strokeRect(-rSize / 2, -rSize / 2, rSize, rSize);
 
-      // Front intake bumper indicator
       ctx.fillStyle = '#38bdf8';
       ctx.fillRect(rSize / 2 - 3, -rSize * 0.36, 3, rSize * 0.72);
 
-      // Forward arrow inside robot
       ctx.strokeStyle = '#ffffff';
       ctx.lineWidth = 1.6;
       ctx.beginPath();
@@ -1536,7 +1521,6 @@
         ctx.restore();
       }
 
-      // Stop Circles & Facing Arrow Handle
       stops.forEach((s, idx) => {
         const p = toCanvas(s.x, s.y);
         const isSel = idx === selectedIdx;
@@ -1593,7 +1577,6 @@
     canvas.addEventListener('pointerdown', (e) => {
       const pt = getPointerPos(e);
 
-      // 1. Check rotation handle on selected stop
       const sel = stops[selectedIdx];
       if (sel) {
         const sp = toCanvas(sel.x, sel.y);
@@ -1608,7 +1591,6 @@
         }
       }
 
-      // 2. Check existing stop circles
       for (let i = stops.length - 1; i >= 0; i--) {
         const sp = toCanvas(stops[i].x, stops[i].y);
         if (Math.hypot(pt.x - sp.x, pt.y - sp.y) <= 13) {
@@ -1623,7 +1605,6 @@
         }
       }
 
-      // 3. Click empty spot -> add a new stop
       const f = toField(pt.x, pt.y);
       const last = stops[stops.length - 1];
       stops.push({
@@ -1693,7 +1674,6 @@
       document.getElementById('fileLabel').textContent = `${className}.java`;
       document.getElementById('guideOpModeName').textContent = document.getElementById('cfgOpModeName').value.trim() || 'BIOBUZZ Pedro Custom';
 
-      // Break the route into legs whenever a stop shoots balls (except the final stop which finishes after shooting)
       const legs = [];
       let currentLeg = [stops[0]];
       for (let i = 1; i < stops.length; i++) {
@@ -2039,25 +2019,46 @@ ${pathConstructorBody.trimEnd()}
     }
 
     function syntaxHighlight(src) {
-      const escaped = src
+      const tokens = [];
+      const stash = (cls, text) => {
+        const id = `@@TOK${tokens.length}@@`;
+        tokens.push(`<span class="${cls}">${text}</span>`);
+        return id;
+      };
+
+      let out = src
         .replace(/&/g, '&amp;')
         .replace(/</g, '&lt;')
         .replace(/>/g, '&gt;');
 
-      return escaped
-        .replace(/(\/\/.*)/g, '<span class="cm">$1</span>')
-        .replace(/(@[A-Za-z0-9_]+)/g, '<span class="an">$1</span>')
-        .replace(/("[^"]*")/g, '<span class="st">$1</span>')
-        .replace(/\b(package|import|public|private|static|final|class|extends|void|int|double|boolean|long|new|if|else|switch|case|break|default|return)\b/g, '<span class="kw">$1</span>')
-        .replace(/\b(OpMode|Follower|Pose|Path|PoseFactory|DcMotorEx|DcMotor|CRServo|Servo|PIDFCoefficients|AutoPaths|System|Math)\b/g, '<span class="ty">$1</span>')
-        .replace(/\b(\d+\.\d+|\d+)\b/g, '<span class="nu">$1</span>');
+      out = out
+        .replace(/(\/\/[^\n]*)/g, (m) => stash('cm', m))
+        .replace(/("[^"\n]*")/g, (m) => stash('st', m))
+        .replace(/(@[A-Za-z0-9_]+)/g, (m) => stash('an', m))
+        .replace(/\b(package|import|public|private|static|final|class|extends|void|int|double|boolean|long|new|if|else|switch|case|break|default|return)\b/g, (m) => stash('kw', m))
+        .replace(/\b(OpMode|Follower|Pose|Path|PoseFactory|DcMotorEx|DcMotor|CRServo|Servo|PIDFCoefficients|AutoPaths|System|Math)\b/g, (m) => stash('ty', m))
+        .replace(/\b(\d+\.\d+|\d+)\b/g, (m) => stash('nu', m));
+
+      return out.replace(/@@TOK(\d+)@@/g, (_, idx) => tokens[Number(idx)]);
     }
 
     // =========================================================================
     // 9. COPY, DOWNLOAD & OFFLINE SAVE
     // =========================================================================
     function copyJava() {
+      const text = document.getElementById('codePlain').value;
+      if (navigator.clipboard && navigator.clipboard.writeText) {
+        navigator.clipboard.writeText(text).then(() => {
+          showToast('Java code copied! Paste it into Android Studio.');
+        }).catch(() => fallbackCopy(text));
+      } else {
+        fallbackCopy(text);
+      }
+    }
+
+    function fallbackCopy(text) {
       const ta = document.getElementById('codePlain');
+      ta.value = text;
       ta.select();
       document.execCommand('copy');
       showToast('Java code copied! Paste it into Android Studio.');
@@ -2081,10 +2082,10 @@ ${pathConstructorBody.trimEnd()}
       const url = URL.createObjectURL(blob);
       const a = document.createElement('a');
       a.href = url;
-      a.download = 'BIOBUZZ_Path_Planner_Offline.html';
+      a.download = 'index.html';
       a.click();
       URL.revokeObjectURL(url);
-      showToast('Saved offline file to your computer!');
+      showToast('Saved offline index.html!');
     }
 
     let toastTimer = null;
